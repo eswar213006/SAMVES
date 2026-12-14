@@ -6,41 +6,41 @@ export const initialProfiles = [
     id: "software",
     slug: "software",
     name: "Software Development",
-    roleLabel: "Full-Stack & Software Engineering",
+    roleLabel: "Software Development profile",
     theme: "burgundy",
-    mark: "◈",
+    mark: "SD",
     accentColor: "#a81e38",
-    description: "Modern web applications, scalable software architectures, and algorithmic problem solving."
+    description: ""
   },
   {
     id: "security",
     slug: "security",
     name: "Cybersecurity",
-    roleLabel: "Security Analysis & Defense",
+    roleLabel: "Cybersecurity profile",
     theme: "wine",
-    mark: "🛡️",
+    mark: "CS",
     accentColor: "#7e1529",
-    description: "Security assessments, vulnerability research, defensive systems, and secure coding practices."
+    description: ""
   },
   {
     id: "projects",
     slug: "projects",
     name: "Projects",
-    roleLabel: "Technical Project Showcase",
+    roleLabel: "Project showcase",
     theme: "garnet",
-    mark: "⚡",
+    mark: "PR",
     accentColor: "#9c243b",
-    description: "Curated collection across all software development and cybersecurity engineering works."
+    description: ""
   },
   {
     id: "all",
     slug: "all",
     name: "All Access",
-    roleLabel: "Complete Engineering Portfolio",
+    roleLabel: "All portfolio sections",
     theme: "crimson",
-    mark: "✦",
+    mark: "ALL",
     accentColor: "#bf2a48",
-    description: "Full access to all engineering tracks, practice logs, credentials, and achievements.",
+    description: "",
     isAllAccess: true
   }
 ];

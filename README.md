@@ -1,95 +1,50 @@
-# SAMVES — Cinematic Developer Portfolio
+# SAMVES portfolio
 
-A dark editorial, static React + Vite portfolio featuring near-black backgrounds (`#050505`), restrained deep burgundy and wine lighting, Neo Glass card surfaces, role-specific recruiter views, and abstract atmospheric visuals.
+Static React + Vite portfolio with separate Software Development and Cybersecurity journeys. There is no database, backend, authentication, upload service, or client-side API token. All personal configuration is intentionally empty until you supply verified details.
 
-No database, backend, or authentication required. Built for static deployment on **Vercel** with full client-side routing, touch & reduced-motion support, and configuration files.
+## Run and deploy
 
----
-
-## 📁 How to Update Your Content
-
-All portfolio information is stored in clean, editable JavaScript files in `src/data/`:
-
-| Section | Data File | What You Can Edit |
-|---|---|---|
-| **Profiles** | `src/data/profiles.js` | Role names, labels, accent colors, geometric marks (`◈`, `🛡️`, `⚡`, `✦`), themes |
-| **Hero & Summaries** | `src/data/summaries.js` | Role-tailored narratives, headings, technical highlights, optional **Hero Media Slot** |
-| **Projects & Shelves** | `src/data/projects.js` | Unlimited project categories, project cards, tech tags, status (`Product`/`Prototype`), GitHub/Demo links |
-| **Coding Journey** | `src/data/codingJourney.js` | Platforms (LeetCode, GFG, CodeChef, HackerRank), profile links, practice logs |
-| **Resumes** | `src/data/resumes.js` | PDF paths (local or Google Drive share link), target roles, descriptions, filenames |
-| **Certifications & Badges** | `src/data/certifications.js` | Verifiable credential titles, issuers, dates, credential URLs, badge honors |
-| **Contact / About** | `src/data/contact.js` | Professional bio, key interests, email, verified links, optional **About Media Slot** |
-
----
-
-## 🎨 Configuring Future Images & Videos (No-Person Default)
-
-By default, the portfolio uses lightweight, CSS-generated abstract burgundy light sculptures and editorial lattice panels without human stock images or person placeholders.
-
-When you are ready to add your real portrait or video:
-
-### 1. Hero Visual Media Slot (`src/data/summaries.js`)
-Edit `heroConfig`:
-```javascript
-export const heroConfig = {
-  media: {
-    type: "image", // "image" | "video" | "abstract"
-    src: "/assets/portrait.jpg", // Place your file in public/assets/
-    alt: "Engineer portrait"
-  }
-};
-```
-*Leaving `src: ""` keeps the cinematic abstract artwork enabled.*
-
-### 2. About Editorial Visual Slot (`src/data/contact.js`)
-Edit `contactDetails.mediaSlot`:
-```javascript
-mediaSlot: {
-  type: "image", // "image" | "video"
-  src: "/assets/about-portrait.jpg", // Place your file in public/assets/
-  alt: "Engineer portrait"
-}
-```
-*Leaving `src: ""` keeps the abstract editorial graphic panel enabled.*
-
----
-
-## 📄 Adding Local PDFs and Project Media
-
-- **Resume PDFs**: Drop your PDF in `public/resumes/` (e.g. `public/resumes/Software_Resume.pdf`). In `src/data/resumes.js`, set `filePath: "/resumes/Software_Resume.pdf"`. Alternatively, paste a Google Drive share link directly.
-- **Project Images**: Drop images in `public/projects/` and reference as `image: "/projects/screenshot.png"` in `src/data/projects.js`.
-
----
-
-## 🚀 Local Development & Production Build
-
-### 1. Start Local Dev Server
-```powershell
+```sh
+npm install
 npm run dev
-```
-Open [http://localhost:5173](http://localhost:5173).
-
-### 2. Verify Production Build
-```powershell
 npm run build
 ```
-Creates an optimized static bundle in `dist/`.
 
-### 3. Deploy to Vercel
-1. Commit and push changes:
-   ```powershell
-   git add .
-   git commit -m "Update portfolio content"
-   git push origin main
-   ```
-2. Vercel automatically deploys the updated static build.
+Deploy `dist/` to Vercel. `vercel.json` directs client-side routes to `index.html`.
 
----
+## Profiles and navigation
 
-## 🔗 Direct Recruiter Links
+The profile chooser keeps Software Development, Cybersecurity, Projects, and All Access. Software Development shows Coding Journey; Cybersecurity shows Security Journey. Projects and All Access show both distinct journeys. Direct-entry profile query parameters remain available, for example `/?profile=security`.
 
-Share role-tailored links directly:
-- **Software Development**: `https://yourdomain.com/?profile=software`
-- **Cybersecurity**: `https://yourdomain.com/?profile=security`
-- **Projects Showcase**: `https://yourdomain.com/?profile=projects`
-- **All Access**: `https://yourdomain.com/?profile=all`
+## Configure public GitHub repositories
+
+Edit `src/data/github.js`:
+
+- Set `githubConfig.username` to the public GitHub username. The site uses GitHub's unauthenticated public repositories endpoint; never add a token.
+- In `repositoryRoleAssignments`, add exact `owner/repository` keys and assign `"software-development"`, `"cybersecurity"`, or `"shared"`. The app never guesses a role from a repository name or topics.
+- In `repositoryOverrides`, optionally set `featured`, `demoUrl`, or a `languages` array for an exact `owner/repository`.
+
+Software Development shows Software Development and Shared assignments. Cybersecurity shows Cybersecurity and Shared assignments. Projects and All Access show every configured category plus unassigned public repositories in a separate neutral group. GitHub descriptions, primary language, topics, repository URLs, and update times come from public repository metadata. Refresh, loading, rate-limit/error, and empty states are included.
+
+## Configure profile cards and content
+
+Edit the matching file under `src/data/`:
+
+- `codingJourney.js`: LeetCode, GeeksforGeeks, CodeChef, and HackerRank username, profile URL, metric label/value, and description.
+- `securityPlatforms.js`: TryHackMe, Hack The Box, PortSwigger Web Security Academy, and picoCTF username, profile URL, metric label/value, and description.
+- Platform cards use the same component. Metrics are manual only—set `metricValue`, and optionally `metricSource` and `metricUpdatedAt`; an unset value displays `—`. Profile links remain non-clickable until a URL is configured.
+- `projects.js`: categories and project records with `id`, `title`, `categoryId`, `assignedRoles`, description, technologies, GitHub/live-demo URLs, and optional `image` or `screenshots` paths. Use `assignedRoles` for `software`, `security`, `projects`, and `all`; add only supplied details and working links.
+- `certifications.js`: certification/course title, issuer, `completionDate`, description, credential URL, optional `certificatePdf` or `filePath`, and role assignments. Badges are optional.
+- `securitySkills.js`: add `{ category, name }` records. The available category labels are listed there; categories with no configured skills are not displayed.
+- `securityLabs.js`: add lab records with `id`, `title`, platform, category, objective, techniques, status, completion date, optional `writeUpUrl`, and optional `evidenceImage`.
+- `ctfChallenges.js`: add completed challenge records with platform, category, difficulty, completion date, optional verified points, and write-up URL.
+- `securityTimeline.js`: add milestones with title, description, date, status (`planned`, `ongoing`, or `completed`), and optional related URL.
+- `resumes.js`: add only existing PDF records with title, target role, description, role assignments, and `filePath` such as `/resumes/software.pdf`; place local files in `public/resumes/`. Entries without a configured path are hidden.
+- `contact.js`: add a verified email and profile URLs. Unconfigured channels are not shown.
+- `summaries.js` and `contact.js`: add your own concise summary and biography. Hero and About media slots remain abstract until you set a real image or silent video in `public/`.
+
+Coding-platform statistics are not fetched. Security platform pages are not scraped. Add only values you have verified; no usernames, links, projects, credentials, achievements, or metrics are prefilled.
+
+## Accessibility
+
+The interface supports keyboard focus, touch input, responsive layouts, and `prefers-reduced-motion`. Abstract artwork is CSS-generated and includes no person or portrait placeholder.

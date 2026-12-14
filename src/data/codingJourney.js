@@ -1,41 +1,56 @@
-// Coding journey platforms and practice statistics
-// Edit solved counts and profile links here.
+// Add real usernames, profile URLs, and verified counts when available.
 
 export const codingPlatforms = [
   {
     id: "leetcode",
     name: "LeetCode",
     mark: "LC",
-    profileUrl: "https://leetcode.com/u/sampath_2103/",
-    solvedCount: null,
-    notes: "Data structures, algorithms, and technical interview problem solving.",
-    assignedRoles: ["software", "all"]
+    username: "",
+    profileUrl: "",
+    metricLabel: "Questions solved / practiced",
+    metricValue: null,
+    metricSource: "",
+    metricUpdatedAt: "",
+    description: "Coding practice and problem-solving profile.",
+    assignedRoles: ["software", "projects", "all"]
   },
   {
     id: "geeksforgeeks",
     name: "GeeksforGeeks",
     mark: "GFG",
-    profileUrl: "https://auth.geeksforgeeks.org/user/sampath_2103/practice",
-    solvedCount: null,
-    notes: "Core computer science fundamentals, algorithms, and practice problem sets.",
-    assignedRoles: ["software", "all"]
+    username: "",
+    profileUrl: "",
+    metricLabel: "Questions solved / practiced",
+    metricValue: null,
+    metricSource: "",
+    metricUpdatedAt: "",
+    description: "Programming practice and computer science profile.",
+    assignedRoles: ["software", "projects", "all"]
   },
   {
     id: "codechef",
     name: "CodeChef",
     mark: "CC",
-    profileUrl: "https://www.codechef.com/users/sampath_2103",
-    solvedCount: null,
-    notes: "Competitive programming contests and timed problem solving.",
-    assignedRoles: ["software", "all"]
+    username: "",
+    profileUrl: "",
+    metricLabel: "Problems practiced",
+    metricValue: null,
+    metricSource: "",
+    metricUpdatedAt: "",
+    description: "Competitive programming profile.",
+    assignedRoles: ["software", "projects", "all"]
   },
   {
     id: "hackerrank",
     name: "HackerRank",
     mark: "HR",
+    username: "",
     profileUrl: "",
-    solvedCount: null,
-    notes: "Skill verification certifications, language practice, and problem sets.",
-    assignedRoles: ["software", "all"]
+    metricLabel: "Challenges completed",
+    metricValue: null,
+    metricSource: "",
+    metricUpdatedAt: "",
+    description: "Programming challenges and skills profile.",
+    assignedRoles: ["software", "projects", "all"]
   }
 ];
