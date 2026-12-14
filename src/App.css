@@ -2647,17 +2647,10 @@ body { background: #050505; }
   font-size: 10px;
   line-height: 1.65;
 }
-.platform-leetcode,
-.platform-geeksforgeeks,
-.platform-codechef,
-.platform-hackerrank,
-.platform-tryhackme,
-.platform-hackthebox,
-.platform-portswigger,
-.platform-picoctf {
-  --platform-color: #ce6878;
-  --platform-light: #8e172f24;
-}
+.platform-tryhackme { --platform-color: #f06370; --platform-light: #f0637024; }
+.platform-hackthebox { --platform-color: #a4ca55; --platform-light: #a4ca5522; }
+.platform-portswigger { --platform-color: #f09356; --platform-light: #f0935622; }
+.platform-picoctf { --platform-color: #76aee8; --platform-light: #76aee822; }
 .github-repository-groups { display: grid; gap: 24px; }
 .github-repository-group { min-width: 0; }
 .github-repository-group > h4 { margin: 0 0 12px; color: #d9d2d8; font: 500 15px/1.4 "Space Grotesk", sans-serif; }
