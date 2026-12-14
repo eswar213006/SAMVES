@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
@@ -27,7 +27,7 @@ import {
 
 import { initialProfiles, profileThemes } from "./data/profiles.js";
 import { summaries, heroConfig } from "./data/summaries.js";
-import { projectCategories, projects as initialProjects } from "./data/projects.js";
+import { githubConfig, projectCategories, projects as initialProjects } from "./data/projects.js";
 import { codingPlatforms as initialCodingPlatforms } from "./data/codingJourney.js";
 import { resumes as initialResumes } from "./data/resumes.js";
 import { certifications as initialCertifications, badges as initialBadges } from "./data/certifications.js";
@@ -275,7 +275,6 @@ function ShelfCard({ title, meta, badgeText, icon: Icon, image, artTheme = "defa
 // -------------------------------------------------------------
 function CodingPlatformCard({ platform }) {
   const profileReady = Boolean(platform.profileUrl);
-  const count = Number.isFinite(platform.solvedCount) ? platform.solvedCount : "—";
 
   const content = (
     <>
@@ -284,8 +283,19 @@ function CodingPlatformCard({ platform }) {
       </span>
       <span className="platform-card-copy">
         <span className="platform-name">{platform.name}</span>
-        <span className="platform-count-label">Questions solved / practiced</span>
-        <strong className="platform-count">{count}</strong>
+        {platform.metrics?.length ? (
+          <span className="platform-metrics">
+            {platform.metrics.map((metric) => (
+              <span className="platform-metric" key={metric.name}>
+                <strong>{metric.value}</strong> {metric.name}
+                {metric.source && <small>{metric.source}</small>}
+                {metric.lastUpdated && <small>Updated {metric.lastUpdated}</small>}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="platform-count-label">No verified statistics configured</span>
+        )}
       </span>
       <span className="platform-card-action">
         {profileReady ? "Open profile" : "Profile link not configured"}
@@ -309,6 +319,62 @@ function CodingPlatformCard({ platform }) {
         </div>
       )}
     </LiquidGlassCard>
+  );
+}
+
+function GitHubRepositoriesSection({ activeRole, githubRepositories, githubState, onRefresh }) {
+  if (activeRole === "security") return null;
+
+  return (
+    <div className="github-repositories" aria-labelledby="github-repositories-title">
+      <div className="github-repositories-heading">
+        <div>
+          <span className="eyebrow">PUBLIC REPOSITORIES</span>
+          <h3 id="github-repositories-title">GitHub<span className="accent">.</span></h3>
+        </div>
+        <button
+          className="quiet-button"
+          type="button"
+          disabled={githubState.status === "loading"}
+          onClick={onRefresh}
+        >
+          {githubState.status === "loading" ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+      <p className="github-status" aria-live="polite">
+        {githubState.status === "loading" && "Loading public repositories…"}
+        {githubState.status === "error" && githubState.message}
+        {githubState.status === "success" && githubState.updatedAt &&
+          `Public repository metadata · Updated ${githubState.updatedAt.toLocaleString()}`}
+      </p>
+      {githubState.status === "error" ? (
+        <button className="quiet-button" type="button" onClick={onRefresh}>Try again</button>
+      ) : githubState.status === "success" && githubRepositories.length === 0 ? (
+        <div className="empty-state">
+          <Github size={20} />
+          <h3>No public repositories found</h3>
+        </div>
+      ) : githubState.status === "success" ? (
+        <div className="github-repository-grid">
+          {githubRepositories.map((repository) => (
+            <article className="github-repository-card" key={repository.id}>
+              <div className="github-repository-title">
+                <h4>{repository.name}</h4>
+                <a href={repository.html_url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${repository.full_name} on GitHub`}>
+                  <ExternalLink size={15} />
+                </a>
+              </div>
+              {repository.description && <p>{repository.description}</p>}
+              <div className="tags">
+                {[repository.language, ...(repository.topics || [])].filter(Boolean).map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -374,7 +440,7 @@ function ProfileSelection({
           onClick={onToggleEditing}
         >
           {isEditing ? <Check size={15} /> : <Pencil size={15} />}
-          {isEditing ? "Done editing" : "Quick Edit"}
+          {isEditing ? "Done editing" : "Edit Profiles"}
         </button>
         <button
           className="profile-continue"
@@ -421,9 +487,25 @@ export default function App() {
   const [resumesList] = useState(initialResumes);
   const [certsList] = useState(initialCertifications);
   const [badgesList] = useState(initialBadges);
+  const [githubRepositories, setGithubRepositories] = useState([]);
+  const [githubState, setGithubState] = useState(() => ({
+    status: hasEntered && githubConfig.username ? "loading" : "idle",
+    message: "",
+    updatedAt: null,
+  }));
+  const [githubRefresh, setGithubRefresh] = useState(0);
 
   const [detail, setDetail] = useState(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!detail) return undefined;
+    function handleDialogKeyDown(event) {
+      if (event.key === "Escape") setDetail(null);
+    }
+    window.addEventListener("keydown", handleDialogKeyDown);
+    return () => window.removeEventListener("keydown", handleDialogKeyDown);
+  }, [detail]);
 
   const selectedProfile = profiles.find((p) => (p.slug || p.id) === selectedProfileId) || profiles[0];
   const activeRole = selectedProfile?.slug || selectedProfile?.id || "software";
@@ -446,11 +528,38 @@ export default function App() {
   // Role-specific summary
   const activeSummary = summaries[activeRole] || summaries.software;
 
-  // Calculate total verified questions solved
-  const totalQuestionsSolved = filteredPlatforms.reduce(
-    (sum, p) => sum + (Number(p.solvedCount) || 0),
-    0
-  );
+  useEffect(() => {
+    if (!hasEntered || !githubConfig.username) return undefined;
+
+    const controller = new AbortController();
+
+    fetch(`https://api.github.com/users/${encodeURIComponent(githubConfig.username)}/repos?sort=updated&per_page=100`, {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          if (response.status === 403 || response.status === 429) {
+            throw new Error("GitHub API rate limit reached. Try again later.");
+          }
+          if (response.status === 404) {
+            throw new Error("No public GitHub account was found for this username.");
+          }
+          throw new Error(`GitHub could not load repositories (HTTP ${response.status}).`);
+        }
+        const repositories = await response.json();
+        if (!Array.isArray(repositories)) throw new Error("GitHub returned an unexpected response.");
+        setGithubRepositories(repositories);
+        setGithubState({ status: "success", message: "", updatedAt: new Date() });
+      })
+      .catch((error) => {
+        if (error.name === "AbortError") return;
+        setGithubRepositories([]);
+        setGithubState({ status: "error", message: error.message, updatedAt: null });
+      });
+
+    return () => controller.abort();
+  }, [hasEntered, githubRefresh]);
 
   useEffect(() => {
     if (!hasEntered) {
@@ -474,7 +583,13 @@ export default function App() {
     if (!selectedProfileId) return;
     const targetSlug = selectedProfile?.slug || selectedProfileId;
     window.history.replaceState(null, "", `?profile=${targetSlug}`);
+    if (githubConfig.username) setGithubState({ status: "loading", message: "", updatedAt: null });
     setHasEntered(true);
+  }
+
+  function refreshGithub() {
+    setGithubState({ status: "loading", message: "", updatedAt: null });
+    setGithubRefresh((count) => count + 1);
   }
 
   function switchToProfiles() {
@@ -550,19 +665,14 @@ export default function App() {
             <section className="hero summary-hero" id="summary" aria-labelledby="summary-title">
               <div className="hero-glow" />
               <div className="hero-copy">
-                <div className="eyebrow availability">
-                  <span className="status-dot" />
-                  {activeSummary.kicker}
-                </div>
+                <div className="eyebrow availability">{activeSummary.kicker}</div>
                 <h1 id="summary-title">
                   {activeSummary.heading}
                   <span className="accent">.</span>
                 </h1>
-                <p className="hero-description summary-copy">
-                  {activeSummary.body}
-                </p>
+                {activeSummary.body && <p className="hero-description summary-copy">{activeSummary.body}</p>}
 
-                {activeSummary.highlights && (
+                {activeSummary.highlights?.length > 0 && (
                   <div className="interest-tags" style={{ margin: "16px 0 24px" }}>
                     {activeSummary.highlights.map((h) => (
                       <span className="interest-tag" key={h.label}>
@@ -627,7 +737,7 @@ export default function App() {
                     </div>
                     <div className="float-panel float-bottom">
                       <Code2 size={16} />
-                      <span><b>{selectedProfile.name}</b><small>Active Discipline</small></span>
+                      <span><b>{selectedProfile.name}</b><small>Selected view</small></span>
                     </div>
                     <span className="visual-caption">CINEMATIC INTERFACE</span>
                   </div>
@@ -690,11 +800,18 @@ export default function App() {
                             ))}
                           </div>
                         )}
+
                       </section>
                     );
                   })}
                 </div>
               )}
+              <GitHubRepositoriesSection
+                activeRole={activeRole}
+                githubRepositories={githubRepositories}
+                githubState={githubState}
+                onRefresh={refreshGithub}
+              />
             </section>
 
             {/* ============================================================ */}
@@ -706,14 +823,9 @@ export default function App() {
                   <span className="eyebrow">PRACTICE LOG</span>
                   <h2 id="coding-journey-title">Coding Journey<span className="accent">.</span></h2>
                 </div>
-                {totalQuestionsSolved > 0 && (
-                  <span className="interest-tag">
-                    Total Solved: <strong>{totalQuestionsSolved}</strong>
-                  </span>
-                )}
               </div>
               <p className="section-note coding-data-note">
-                Practice statistics are manually logged. Open platform links to view verified public profiles.
+                Live statistics are not configured. Only values with a stated source and update time will appear here.
               </p>
 
               <div className="coding-platform-grid">
@@ -738,7 +850,7 @@ export default function App() {
                 <div className="empty-state">
                   <FileText size={22} />
                   <h3>No resume entries configured</h3>
-                  <p>Add PDF resume files to <code>public/</code> and configure in <code>src/data/resumes.js</code>.</p>
+                  <p>Add existing PDF files to <code>public/resumes/</code> and configure in <code>src/data/resumes.js</code>.</p>
                 </div>
               ) : (
                 <div className="shelf-row collection-row">
@@ -837,7 +949,7 @@ export default function App() {
                       <img
                         className="about-media-element"
                         src={contactDetails.mediaSlot.src}
-                        alt={contactDetails.mediaSlot.alt || "Engineer portrait"}
+                        alt={contactDetails.mediaSlot.alt || "About visual"}
                       />
                     )
                   ) : (
@@ -845,10 +957,8 @@ export default function App() {
                       <div className="about-abstract-glow" />
                       <div className="about-abstract-lattice" />
                       <div className="about-abstract-mark">SAMVES<span>.</span></div>
-                      <div className="about-abstract-tag">[ 01 / EDITORIAL DOSSIER ]</div>
-                      <div className="about-abstract-quote">
-                        Engineered for resilience, precision, and architectural clarity.
-                      </div>
+                      <div className="about-abstract-tag">[ SAMVES / ABOUT ]</div>
+                      <div className="about-abstract-quote">About</div>
                     </div>
                   )}
                 </div>
@@ -856,21 +966,20 @@ export default function App() {
                 {/* Right Column: Biography, Interests & Direct Verified Channels */}
                 <div className="about-content-column">
                   <div className="contact-card">
-                    <h3>About the Engineer</h3>
-                    <p className="contact-bio">{contactDetails.shortBio}</p>
-                    <div>
-                      <h4 style={{ margin: "0 0 10px", fontSize: "12px", color: "#d896a8" }}>Key Interests</h4>
+                    <h3>About</h3>
+                    {contactDetails.shortBio && <p className="contact-bio">{contactDetails.shortBio}</p>}
+                    {contactDetails.interests?.length > 0 && <div>
+                      <h4 style={{ margin: "0 0 10px", fontSize: "12px", color: "#d896a8" }}>Interests</h4>
                       <div className="interest-tags">
                         {contactDetails.interests.map((interest) => (
                           <span className="interest-tag" key={interest}>{interest}</span>
                         ))}
                       </div>
-                    </div>
-                    <div style={{ fontSize: "12px", color: "#a597a8", marginTop: "16px" }}>
-                      <span>Status: <strong>{contactDetails.status}</strong></span>
-                      <br />
-                      <span>Location: {contactDetails.location}</span>
-                    </div>
+                    </div>}
+                    {contactDetails.status && <p className="contact-fact">{contactDetails.status}</p>}
+                    {contactDetails.location && <p className="contact-fact">{contactDetails.location}</p>}
+                    {!contactDetails.shortBio && !contactDetails.interests?.length && !contactDetails.status && !contactDetails.location &&
+                      <p className="contact-bio">Biography details have not been added yet.</p>}
                   </div>
 
                   <div className="contact-card">
@@ -916,9 +1025,9 @@ export default function App() {
                         </a>
                       ) : null}
 
-                      {!contactDetails.email && !contactDetails.links.linkedin && (
+                      {!contactDetails.email && !contactDetails.links.github && !contactDetails.links.linkedin && !contactDetails.links.portfolio && (
                         <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#8a7e8e" }}>
-                          Verified direct channels. Additional contacts can be configured in <code>src/data/contact.js</code>.
+                          No contact channels have been configured.
                         </p>
                       )}
                     </div>
@@ -931,7 +1040,7 @@ export default function App() {
           {/* Footer */}
           <footer className="footer portfolio-footer">
             <a href="#summary" className="brand"><span className="brand-icon">S</span>SAMVES<span className="accent">.</span></a>
-            <span>Recruiter Portfolio Workspace · Vercel Production</span>
+            <span>SAMVES · Static React + Vite portfolio</span>
             <a href="#summary" className="back-top">Back to top ↑</a>
           </footer>
 

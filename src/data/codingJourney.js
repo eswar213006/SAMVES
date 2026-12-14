@@ -1,5 +1,5 @@
-// Coding journey platforms and practice statistics
-// Edit solved counts and profile links here.
+// Profile URLs are configured links; metrics stay empty until verified values or a
+// supported data source are available. No platform statistics are fetched here.
 
 export const codingPlatforms = [
   {
@@ -7,8 +7,8 @@ export const codingPlatforms = [
     name: "LeetCode",
     mark: "LC",
     profileUrl: "https://leetcode.com/u/sampath_2103/",
-    solvedCount: null,
-    notes: "Data structures, algorithms, and technical interview problem solving.",
+    metrics: [],
+    notes: "",
     assignedRoles: ["software", "all"]
   },
   {
@@ -16,8 +16,8 @@ export const codingPlatforms = [
     name: "GeeksforGeeks",
     mark: "GFG",
     profileUrl: "https://auth.geeksforgeeks.org/user/sampath_2103/practice",
-    solvedCount: null,
-    notes: "Core computer science fundamentals, algorithms, and practice problem sets.",
+    metrics: [],
+    notes: "",
     assignedRoles: ["software", "all"]
   },
   {
@@ -25,8 +25,8 @@ export const codingPlatforms = [
     name: "CodeChef",
     mark: "CC",
     profileUrl: "https://www.codechef.com/users/sampath_2103",
-    solvedCount: null,
-    notes: "Competitive programming contests and timed problem solving.",
+    metrics: [],
+    notes: "",
     assignedRoles: ["software", "all"]
   },
   {
@@ -34,8 +34,8 @@ export const codingPlatforms = [
     name: "HackerRank",
     mark: "HR",
     profileUrl: "",
-    solvedCount: null,
-    notes: "Skill verification certifications, language practice, and problem sets.",
+    metrics: [],
+    notes: "",
     assignedRoles: ["software", "all"]
   }
 ];
