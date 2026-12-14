@@ -1,4 +1,6 @@
-// Add categories and supplied project records here. Never infer project details.
+// Add records with id, title, categoryId, assignedRoles, description,
+// technologies, githubUrl, demoUrl, image, and/or screenshots (local paths).
+// Never infer project details.
 
 export const projectCategories = [
   {
@@ -18,8 +20,3 @@ export const projectCategories = [
 ];
 
 export const projects = [];
-
-// Public repository metadata is read from GitHub without a token.
-export const githubConfig = {
-  username: "eswar213006",
-};

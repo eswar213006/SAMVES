@@ -1399,6 +1399,7 @@
 .detail-copy { color: #b4afb8; font-size: 12px; line-height: 1.8; white-space: pre-wrap; }
 .detail-dialog .tags { margin-top: 12px; }
 .detail-image { display: block; width: 100%; max-height: 300px; margin-top: 16px; border-radius: 5px; object-fit: contain; background: #08080a; }
+.project-screenshots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
 .detail-links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 9px; }
 .credential-link { display: inline-flex; align-items: center; gap: 6px; color: #f18791; font-size: 11px; }
 .credential-link:hover { color: white; }
@@ -2589,6 +2590,147 @@ body { background: #050505; }
 @media (prefers-reduced-motion: reduce) {
   .github-repository-card { transition: none; }
   .github-repository-card:hover { transform: none; }
+}
+
+.platform-card-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px 0;
+}
+.platform-card-heading .platform-name {
+  overflow: visible;
+  white-space: normal;
+  line-height: 1.4;
+}
+.platform-metric {
+  position: relative;
+  z-index: 1;
+  min-height: 52px;
+  padding: 15px 16px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: #a9a2aa;
+  font-size: 10px;
+}
+.platform-metric strong {
+  color: #f5eff2;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+.platform-metric small { flex-basis: 100%; color: #807981; font-size: 9px; }
+.platform-card-action {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  min-height: 34px;
+  margin: 4px 16px 0;
+  padding: 0;
+  color: #d98692;
+  font-size: 10px;
+  text-decoration: none;
+}
+.platform-card-action:hover { color: #fff; }
+.platform-card-action:focus-visible { outline: 2px solid #ff929c; outline-offset: 3px; }
+.platform-card-action.is-unconfigured { color: #77727c; }
+.platform-details {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 16px 18px;
+  color: #938c96;
+  font-size: 10px;
+  line-height: 1.65;
+}
+.platform-leetcode,
+.platform-geeksforgeeks,
+.platform-codechef,
+.platform-hackerrank,
+.platform-tryhackme,
+.platform-hackthebox,
+.platform-portswigger,
+.platform-picoctf {
+  --platform-color: #ce6878;
+  --platform-light: #8e172f24;
+}
+.github-repository-groups { display: grid; gap: 24px; }
+.github-repository-group { min-width: 0; }
+.github-repository-group > h4 { margin: 0 0 12px; color: #d9d2d8; font: 500 15px/1.4 "Space Grotesk", sans-serif; }
+.github-repository-card { position: relative; }
+.github-repository-title { flex-wrap: wrap; }
+.repository-featured {
+  padding: 4px 7px;
+  border: 1px solid #9c344955;
+  border-radius: 20px;
+  color: #d98692;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.repository-updated { min-height: 0 !important; margin: 9px 0 0 !important; color: #807981 !important; font-size: 9px !important; }
+.repository-demo-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  color: #d98692;
+  font-size: 10px;
+}
+.security-journey-section { display: grid; gap: 34px; }
+.security-journey-section > .section-title-row { margin-bottom: -12px; }
+.security-collection { min-width: 0; }
+.security-collection > h3 {
+  margin: 0 0 14px;
+  color: #eee8ec;
+  font: 500 19px/1.35 "Space Grotesk", sans-serif;
+}
+.security-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #ffffff12;
+  border-radius: 7px;
+  background: #ffffff03;
+  color: #8f8992;
+  font-size: 11px;
+}
+.security-skill-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.security-skill-group,
+.security-record {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #ffffff12;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #151113, #0b0a0c 78%);
+}
+.security-skill-group h4,
+.security-record h4 { margin: 0 0 10px; color: #eee8ec; font-size: 13px; font-weight: 600; }
+.security-record-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.security-record > p:not(.security-record-meta) { color: #a39da4; font-size: 11px; line-height: 1.7; }
+.security-record-meta { margin: 0 0 10px; color: #938c96; font-size: 9px; line-height: 1.6; }
+.security-record .tags { margin-top: 12px; }
+.security-evidence { display: block; width: 100%; max-height: 240px; margin-top: 14px; border-radius: 5px; object-fit: cover; }
+.security-record .credential-link { margin-top: 12px; }
+.security-timeline { display: grid; gap: 0; margin: 0; padding: 0 0 0 18px; border-left: 1px solid #60202d; list-style: none; }
+.security-timeline-item { position: relative; padding: 2px 0 24px 18px; }
+.security-timeline-item::before { position: absolute; top: 5px; left: -23px; width: 9px; height: 9px; border: 1px solid #d16a7b; border-radius: 50%; background: #100a0d; content: ""; }
+.security-timeline-item h4 { margin: 8px 0; color: #eee8ec; font-size: 13px; }
+.security-timeline-item > p:not(.security-record-meta) { color: #a39da4; font-size: 11px; line-height: 1.7; }
+.timeline-status { color: #d98692; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; }
+.status-planned { color: #958d98; }
+.status-ongoing { color: #d98692; }
+.status-completed { color: #e8c1c7; }
+
+@media (max-width: 700px) {
+  .security-skill-groups,
+  .security-record-grid { grid-template-columns: 1fr; }
+  .security-journey-section { gap: 27px; }
 }
 
 @media (max-width: 768px) {

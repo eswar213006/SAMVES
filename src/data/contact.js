@@ -8,8 +8,8 @@ export const contactDetails = {
   location: "",
   email: "", // Enter your actual contact email here when ready
   links: {
-    github: "https://github.com/eswar213006",
-    linkedin: "", // Enter your verified LinkedIn profile URL here
+    github: "",
+    linkedin: "",
     twitter: "",
     portfolio: ""
   },
